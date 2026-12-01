@@ -9,7 +9,8 @@ Read [Rules when writing a Smart Agreement](./docs/smart_agreement_rules.md) fir
 1. Fork the repository
 2. Create a new branch for your Smart Agreement
 3. Follow the existing Smart Agreement structure (detailed below)
-4. Submit a Pull Request
+4. Verify it against the engine, as in [the authoring skill](./.claude/skills/smart-agreement-authoring/SKILL.md#step-3-verify-against-the-real-engine)
+5. Submit a Pull Request. Before your first one is merged you'll be asked to sign the [Contributor License Agreement](https://github.com/unytco/unyt-app/blob/main/CLA.md), and if you use AI tools, the unyt-app [AI Policy](https://github.com/unytco/unyt-app/blob/main/AI_POLICY.md) applies.
 
 ## Smart Agreement Structure
 

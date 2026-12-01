@@ -2,6 +2,10 @@
 
 > **This repo follows the workshop root's patterns — it does not define its own.** Development workflow, process, changelog conventions, and spec/feature-doc discipline live in the workshop: [`CLAUDE.md`](../../../CLAUDE.md), [`AGENTS.md`](../../../AGENTS.md), [`documentation/DEVELOPMENT_WORKFLOW.md`](../../../documentation/DEVELOPMENT_WORKFLOW.md). Below is only what's specific to THIS repo.
 
+## Skill
+
+For any change to a template or agreement, follow [`.claude/skills/smart-agreement-authoring/SKILL.md`](./.claude/skills/smart-agreement-authoring/SKILL.md): it covers classifying the change, the output and schema rules, and verifying against `rave_engine` and the unyt-app sweettests.
+
 ## Purpose
 
 `library` — a content library of **Smart Agreement** code templates (pure template/data, no code of its own): each is a Rhai execution script plus JSON Schemas for inputs, outputs, and agreement-definition form, plus `other_options.json`, loaded at runtime by the `rave_engine` crate in the parent [`unyt-sandbox/unyt`](../) app. Executing one produces a **RAVE** (Record of Agreement Verifiably Executed) — the validated record of that execution. Nested git submodule of `unyt-sandbox/unyt`.

@@ -22,3 +22,7 @@ Names starting with `__system_`, `_lane_`, or `_automation_` are loaded by direc
 ## More Info and Where to Run Smart Agreements
 
 Smart Agreements run in a Peer-to-Peer Unyt Accounting application. Documentation is at [unyt.co/docs](https://unyt.co/docs/); downloads are on the [Unyt Sandbox releases page](https://github.com/unytco/unyt-sandbox/releases).
+
+## License
+
+MIT — see [LICENSE](./LICENSE). Templates may be copied, modified and reused freely, including in other projects. Contributions are accepted under the [Unyt Contributor License Agreement](https://github.com/unytco/unyt-app/blob/main/CLA.md).
