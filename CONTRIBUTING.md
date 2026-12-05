@@ -59,22 +59,32 @@ Your Rhai code should:
 
 ### runtime_input_signature.json Requirements
 
-A JSON Schema for the inputs your code expects:
+A JSON Schema for the inputs your code expects, split into two maps as [Runtime Input Schema](./docs/smart_agreement_rules.md#runtime-input-schema) explains. Here `param1` is a role's input in an aggregate template, so it is an array:
 
 ```json
 {
   "type": "object",
-  "required": ["param1", "param2"],
   "properties": {
-    "param1": {
-      "type": "string",
-      "description": "Description of param1"
+    "consumed_inputs": {
+      "type": "object",
+      "properties": {
+        "param1": {
+          "type": "array",
+          "description": "Description of param1",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
     },
-    "param2": {
-      "type": "array",
-      "description": "Description of param2",
-      "items": {
-        "type": "object"
+    "inputs": {
+      "type": "object",
+      "required": ["param2"],
+      "properties": {
+        "param2": {
+          "type": "string",
+          "description": "Description of param2"
+        }
       }
     }
   }
@@ -136,7 +146,7 @@ How the template runs. `tags` and `permissions` may be omitted, defaulting to em
 
 Ship at least one agreement showing how the template is meant to be configured — roles, executor rules, and where each input comes from.
 
-The filename decides its fate. `agreement_rules_*.json` is picked up by the loaders and created as a live agreement during network setup (the lowest-sorting one). Use `example_agreement_rules*.json` for a template that is documentation only and should not be instantiated.
+The filename decides its fate. Network setup creates agreements from `agreement_rules_*.json`: the app creates each one of a template it sets up, and `unyt_cli` creates the lowest-sorting one. Nothing creates an `example_agreement_rules*.json`, so use that name for an agreement that is documentation only.
 
 ### README.md Requirements
 

@@ -1,6 +1,6 @@
 ---
 name: smart-agreement-authoring
-description: Use when creating or changing a Unyt Smart Agreement template or agreement in the Smart Agreement Library — any edit to library/<name>/execution_code.rhai, runtime_input_signature.json, output_signature.json, agreement_definition_input.json, other_options.json, or agreements/*.json, including roles, input rules, executor rules, unit-map amounts, RAVE outputs, locked funds or carryover. Also use when reviewing such a change, or when a unyt-app sweettest fails on a RAVE produced by a library template.
+description: Use when creating or changing a Unyt Smart Agreement template or agreement in the Smart Agreement Library. That covers any edit to library/<name>/execution_code.rhai, runtime_input_signature.json, output_signature.json, agreement_definition_input.json, other_options.json, or agreements/*.json. It covers roles, input rules, executor rules, unit-map amounts, RAVE outputs, locked funds and carryover too. Also use it to review such a change. If a unyt-app sweettest fails on a RAVE that a library template produced, use it too.
 ---
 
 # Smart Agreement authoring
@@ -21,8 +21,8 @@ A template in `library/<name>/` is code every peer re-runs to validate a RAVE. A
 | New template, no reserved prefix | Low: nothing loads it automatically. |
 | Edit to a template whose name starts `__system_`, `_lane_` or `_automation_` | **High.** These load by directory name during network setup. Renaming or removing one is breaking. |
 | Any change to what a template outputs (fields, shapes, which `computed_values` keys) | **Breaking** for agreements already running it. Say so in the pull request; it ships with a coordinated release. |
-| Edit to `agreements/agreement_rules_*.json` | Changes the live agreement created at setup (the lowest-sorting file). `example_agreement_rules*.json` is documentation only. |
-| `library/.deprecated/` | Reference only, never loaded. Don't fix things there. |
+| Edit to `agreements/agreement_rules_*.json` | Changes an agreement network setup creates, as [Agreement Examples](../../../CONTRIBUTING.md#agreement-examples) explains. |
+| `library/.deprecated/` | Reference only: the app never loads it, but `make unit-test` tests its schemas with the rest. Don't fix things there. |
 
 If the change is high-risk or breaking, tell the human before editing and confirm it's intended.
 
@@ -33,24 +33,24 @@ If the change is high-risk or breaking, tell the human before editing and confir
 **Rhai code.**
 
 - Start with the header: `/// Subject:`, `/// Inputs:` (one line per input), `/// Summary:`.
-- Inputs arrive as `consumed_inputs.<name>.data` (parked links deleted after execution, also `.link_hash`) and `inputs.<name>.data` (everything else). Preset variables: `ea_id`, `executor_pub_key`, `executed_timestamp`.
+- Read each input in the shape [Runtime Input Schema](../../../docs/smart_agreement_rules.md#runtime-input-schema) gives it: in an aggregate template, a role's input is a list to loop over. Preset variables: `ea_id`, `executor_pub_key`, `executed_timestamp`.
 - Return `#{ "output": #{ ... } }`, plus optional `rejected_links` / `redacted_links`, each entry `#{ "hash": ..., "reason": ... }`, naming only links the script was handed.
-- **Money is exact.** Amounts are unit maps of strings, `#{ "0": "100.5" }`. Add and subtract with `add_fuel`, `sub_fuel`, `add_units`, `sub_units`. Use `to_num` only for comparisons. Never route an amount through a float: the RAVE will then fail peer validation.
+- **Money is exact.** Handle amounts only as [the output rules](../../../docs/smart_agreement_rules.md#the-shape-your-code-returns) say.
 - **Deterministic.** No dependence on anything but inputs and preset variables. Every peer re-runs it and compares.
 - A pure hold names its source with `amounts: #{}`, never a zero amount: a zero strands the deposit.
 - Don't emit an allocation for nothing (empty `sources`): it would still be written.
-- Stay inside the sandbox: about 100,000 operations, 1,024 array elements, 2,048 map properties, 1,024 host calls a run (Data, Cryptographic and Time helpers count, as do the records they read). Loops over parked links must stay within these at realistic volumes.
+- A run records at most 256 consumed links, and a loop over them stays inside the sandbox at that many: about 100,000 operations, 1,024 array elements, 2,048 map properties and 1,024 host calls. These are host calls: `acceding_sort_allocation`, `get_data_blob`, `get_spend_links_author`, `parse_record_to_parked_amount_and_source`, `hdi_verify_signature`, `hdi_verify_record_signature`, `check_cool_down_period`, `get_commitment`, `find_run_citing`, `find_accept_or_reject_before_close`, `check_key_is_hash_of_record` and `check_key_is_not_a_public_key`. Each call costs one. What it reads costs one more per 64 KiB of entry, at least one a record, and one per 64 chain actions. Every other helper, `is_before` and `seconds_before` among them, costs none.
 
 **Schemas.**
 
-- Use only the keywords listed in `CONTRIBUTING.md`; a template using any other is refused at publish. `enum` holds at most 256 values, `anyOf` at most 8 schemas.
+- In `runtime_input_signature.json` and `output_signature.json`, use only the keywords `CONTRIBUTING.md` lists; publishing refuses a template that uses any other.
 - `output_signature.json` describes the `output` map. `computed_values` is checked against `properties.computed_values`, so give that node a `type` and, as an object, its `properties`.
-- Every input the code reads appears in `runtime_input_signature.json`, and every input rule in the agreements names one.
+- A new input in the signature needs a rule in every agreement on the template, as [Input Rules](../../../docs/smart_agreement_rules.md#input-rules) says. In a reserved template, a rule missing from `agreement_rules_*.json` breaks network setup.
 
 **Roles and rules.**
 
 - Each role in `expected_roles` has an `id` and a `parked_link_type` (`"ParkedSpendBalance"`, `"ParkedSpendCredit"` or `{ "ParkedData": <bool> }`).
-- The UI reads behavior from **substrings** of the role `id`: `spender` parks a spend. `sender`, `spender`, `sender_agent`, `withdrawer` and `oracle` are send actions; `receiver`, `payee`, `depositor` and `receiver_agent` are collect actions. Name roles accordingly and keep `ct_role_id` in the agreements in step.
+- Choose role ids as [Role ids in the UI](../../../docs/smart_agreement_rules.md#role-ids-in-the-ui) explains, and keep `ct_role_id` in the agreements in step.
 - An agreement that outputs `locked` funds must use `{ "AuthorizedExecutor": ... }`. The DNA rejects a lock under `{ "Any": null }`.
 - `{ "Authorized": [] }` admits nobody, which is intentional for roles the publisher must fill (oracles, bridging agents).
 
@@ -58,9 +58,17 @@ If the change is high-risk or breaking, tell the human before editing and confir
 
 Nothing compiles in this repository; templates are tested by [unyt-app](https://github.com/unytco/unyt-app), which embeds this library as the submodule `smart_agreement_library/`.
 
-1. In a unyt-app checkout, point the submodule at your change: work directly in `unyt-app/smart_agreement_library/` on a branch, or `git -C smart_agreement_library fetch <your remote> && git -C smart_agreement_library checkout <your branch>`.
+1. From the root of a unyt-app clone, check the library submodule out at your change:
+
+   ```sh
+   git submodule update --init smart_agreement_library
+   git -C smart_agreement_library fetch <your repository URL> <your branch>:<your branch>
+   git -C smart_agreement_library checkout <your branch>
+   ```
+
+   Or make the change in `smart_agreement_library/` itself, on a branch.
 2. From the unyt-app root, inside its Nix dev shell:
-   - `nix develop -c make unit-test`: `rave_engine`'s tests load **every** library template and check its schemas, and the integrity tests run the system templates. Required for every change.
+   - `nix develop -c make unit-test`: `rave_engine`'s tests load **every** template under `library/`, `.deprecated/` included, and check its schemas, and the integrity tests run `__system_credit_limit_computation` and `__system_unit_recovery`. Required for every change.
    - `nix develop -c make test`: sweettest runs agreements through real conductors (`sweettest/tests/lib_raves`, `global_raves`, `bridging`, ...). Required for any change to a reserved template or to output shapes. Narrow it while iterating with `make test-debug TEST=<substring>`.
 3. If no existing test runs the template's new behavior, add one in unyt-app, and tell the human that change needs its own unyt-app pull request.
 4. Check JSON is well-formed (`jq . <file>` on each changed file).

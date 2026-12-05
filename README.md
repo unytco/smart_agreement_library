@@ -25,4 +25,4 @@ Smart Agreements run in a Peer-to-Peer Unyt Accounting application. Documentatio
 
 ## License
 
-MIT — see [LICENSE](./LICENSE). Templates may be copied, modified and reused freely, including in other projects. Contributions are accepted under the [Unyt Contributor License Agreement](https://github.com/unytco/unyt-app/blob/main/CLA.md).
+The library is licensed under [MIT](./LICENSE). Contributions are accepted under the [Unyt Contributor License Agreement](https://github.com/unytco/unyt-app/blob/main/CLA.md).
