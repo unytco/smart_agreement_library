@@ -63,7 +63,7 @@ Nothing compiles in this repository; templates are tested by [unyt-app](https://
    ```sh
    git submodule update --init smart_agreement_library
    git -C smart_agreement_library fetch <your repository URL> <your branch>
-   git -C smart_agreement_library checkout -B <your branch> FETCH_HEAD
+   git -C smart_agreement_library checkout --detach FETCH_HEAD
    ```
 
    Or make the change in `smart_agreement_library/` itself, on a branch.
