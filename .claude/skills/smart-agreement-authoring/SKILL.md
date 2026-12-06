@@ -39,7 +39,7 @@ If the change is high-risk or breaking, tell the human before editing and confir
 - **Deterministic.** No dependence on anything but inputs and preset variables. Every peer re-runs it and compares.
 - A pure hold names its source with `amounts: #{}`, never a zero amount: a zero strands the deposit.
 - Don't emit an allocation for nothing (empty `sources`): it would still be written.
-- A run records at most 256 consumed links, and a loop over them stays inside the sandbox at that many: about 100,000 operations, 1,024 array elements, 2,048 map properties and 1,024 host calls. These are host calls: `acceding_sort_allocation`, `get_data_blob`, `get_spend_links_author`, `parse_record_to_parked_amount_and_source`, `hdi_verify_signature`, `hdi_verify_record_signature`, `check_cool_down_period`, `get_commitment`, `find_run_citing`, `find_accept_or_reject_before_close`, `check_key_is_hash_of_record` and `check_key_is_not_a_public_key`. Each call costs one. What it reads costs one more per 64 KiB of entry, at least one a record, and one per 64 chain actions. Every other helper, `is_before` and `seconds_before` among them, costs none.
+- A run records at most 256 consumed links, and a loop over them must fit the sandbox limits at that many: about 100,000 operations, 1,024 array elements, 2,048 map properties and 1,024 host calls. These are host calls: `acceding_sort_allocation`, `get_data_blob`, `get_spend_links_author`, `parse_record_to_parked_amount_and_source`, `hdi_verify_signature`, `hdi_verify_record_signature`, `check_cool_down_period`, `get_commitment`, `find_run_citing`, `find_accept_or_reject_before_close`, `check_key_is_hash_of_record` and `check_key_is_not_a_public_key`. Each call costs one. What it reads costs one more per 64 KiB of entry, at least one a record, and one per 64 chain actions. Every other helper, `is_before` and `seconds_before` among them, costs none. Count one loop body's host calls and read charges: times 256 links, they must stay within 1,024. Five calls a link is already 1,280.
 
 **Schemas.**
 
@@ -62,8 +62,8 @@ Nothing compiles in this repository; templates are tested by [unyt-app](https://
 
    ```sh
    git submodule update --init smart_agreement_library
-   git -C smart_agreement_library fetch <your repository URL> <your branch>:<your branch>
-   git -C smart_agreement_library checkout <your branch>
+   git -C smart_agreement_library fetch <your repository URL> <your branch>
+   git -C smart_agreement_library checkout -B <your branch> FETCH_HEAD
    ```
 
    Or make the change in `smart_agreement_library/` itself, on a branch.
@@ -71,7 +71,7 @@ Nothing compiles in this repository; templates are tested by [unyt-app](https://
    - `nix develop -c make unit-test`: `rave_engine`'s tests load **every** template under `library/`, `.deprecated/` included, and check its schemas, and the integrity tests run `__system_credit_limit_computation` and `__system_unit_recovery`. Required for every change.
    - `nix develop -c make test`: sweettest runs agreements through real conductors (`sweettest/tests/lib_raves`, `global_raves`, `bridging`, ...). Required for any change to a reserved template or to output shapes. Narrow it while iterating with `make test-debug TEST=<substring>`.
 3. If no existing test runs the template's new behavior, add one in unyt-app, and tell the human that change needs its own unyt-app pull request.
-4. Check JSON is well-formed (`jq . <file>` on each changed file).
+4. Check JSON is well-formed (`jq . <file>` on each changed JSON file).
 
 Report exactly what you ran and the results. Don't call a template done on reading alone.
 

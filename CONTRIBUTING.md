@@ -87,7 +87,8 @@ A JSON Schema for the inputs your code expects, split into two maps as [Runtime 
         }
       }
     }
-  }
+  },
+  "required": ["consumed_inputs", "inputs"]
 }
 ```
 
