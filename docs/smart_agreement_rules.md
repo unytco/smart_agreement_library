@@ -44,9 +44,9 @@ Mandatory. An array of objects, one per role the agreement requires. Each needs:
 }
 ```
 
-#### Naming a role that spends
+#### Role ids in the UI
 
-The UI reads role behaviour from a **substring** of the `id`. An id containing `spender` parks a spend instead of data — so a log harvester that creates a spend link is `log_harvester_spender`, not `log_harvester`. The same matching sorts roles into send actions (`sender`, `spender`, `sender_agent`, `withdrawer`, `oracle`) and collect actions (`receiver`, `payee`, `depositor`, `receiver_agent`). Keep the `id` in step with the `ct_role_id` the Smart Agreement uses.
+The UI parks a spend for a role whose `parked_link_type` is `"ParkedSpendBalance"` or `"ParkedSpendCredit"`, and data for any other. The `id` only decides which of the UI's lists offer the role: Send to Agreement lists one whose `id` contains `sender`, `spender`, `sender_agent`, `withdrawer` or `oracle`. Collect lists one whose `id` contains `receiver`, `payee`, `depositor` or `receiver_agent`. Keep the `id` in step with the `ct_role_id` the Smart Agreement uses.
 
 ### `api_calls` (Optional)
 
@@ -76,6 +76,16 @@ Defines external API calls the agreement requires — oracles, timestamping serv
 A JSON Schema defining the inputs your code expects. Think through how each will be supplied at execution time — the [Instruction](https://docs.rs/rave_engine/latest/rave_engine/types/entries/smart_agreement/rules/enum.Instruction.html) enum lists the ways.
 
 Note: input sources are not set in the template. They are set as Input Rules when creating a Smart Agreement against it.
+
+The schema lists each input under the map the script reads it from:
+
+- `properties.consumed_inputs.properties`: an input a role provides from a parked link that execution consumes, a `"ParkedSpendBalance"`, `"ParkedSpendCredit"` or `{ "ParkedData": true }` role. The script reads it as `consumed_inputs.<name>`.
+- `properties.inputs.properties`: every other input, read as `inputs.<name>`.
+
+Each input reaches the script as a map holding `data`. When the input belongs to a parked link, the map also holds `link_hash`, that link's action hash. The schema describes `data`. Two kinds of input are instead a list of these maps, one per link. The schema gives each the `type` `array`, with `items` that describe one `data`:
+
+- In an aggregate template, every input a role provides. A Smart Agreement is refused unless the schema types it so.
+- An `ExecutorProvidedPerLink` input, which holds the value the executor gave for each link the run consumes.
 
 ### Execution Code
 
@@ -136,6 +146,8 @@ How the Executor fetches each input. Each entry names an input from the runtime 
 { "name": "spender_allocations", "instruction": { "ProvidedBy": "spender" } }
 ```
 
+Every input the runtime input schema lists, in either map, needs a rule. A Smart Agreement missing one is refused with `Input rule not found in rules for <name>`.
+
 ## Rules for the Output
 
 ### The shape your code returns
@@ -164,7 +176,7 @@ Every field inside `output` is optional — return only what your agreement prod
 | `carryover` | any JSON | data carried into the next execution |
 | `computed_values` | any JSON | anything else the agreement returns |
 
-**Amounts are unit maps, and they are exact.** A unit map is a JSON object keyed by unit index *as a string*, amount *as a string*: `{ "0": "100.5" }`. Never route an amount through a float — use the fuel helpers (`add_fuel`, `sub_fuel`, `add_units`), and `to_num` only for comparisons. A float round-trip loses precision and the RAVE then fails peer validation.
+**Amounts are unit maps, and they are exact.** A unit map is a JSON object keyed by unit index *as a string*, amount *as a string*: `{ "0": "100.5" }`. Never route an amount through a float. Add and subtract amount strings with `add_fuel` and `sub_fuel`, and unit maps with `add_units` and `sub_units`. Compare amount strings with `is_greater_than_eq`, since `to_num` returns a float. A float round-trip loses precision and the RAVE then fails peer validation.
 
 ### Transferring funds
 

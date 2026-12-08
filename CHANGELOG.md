@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The library is licensed under MIT.
 - `_automation_bridging_hot_blockchain` and `_lane_bridging_unyt`: `coupons` is provided per link, so a run records the coupon of each withdrawal it consumes and no other.
 - `__system_credit_limit_computation_holofuel`: takes the Fixed map `special_agents`, from an agent key to the HF credit added to that agent's limit, and its signature requires it.
 - `__system_credit_limit_adjustment` and `_lane_credit_limit_adjustment_unyt`: a run must name `call_method`, `bridge` or `reserve`.
@@ -29,7 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `__system_credit_limit_computation_holo_hosting` is now `__system_credit_limit_computation_holofuel`, and its agreement is titled "Global: credit check (HoloFuel)".
 - `holo_hosting_proof_of_service`: gossip is credited to unit `2` and storage to unit `3`.
 - The bridging and credit limit adjustment definitions name the unit HoloFuel and the network HoloFuel Network.
-- Docs: documented the previously undocumented — the `#{ "output": … }` return shape with `rejected_links` / `redacted_links`, the `locked` and `carryover` outputs, `other_options.json`, which template files are required, and the `spender` role-naming rule (folded in from `docs/rough_rules.md`, now removed).
+- Docs: documented the `#{ "output": … }` return shape with `rejected_links` / `redacted_links`, the `locked` and `carryover` outputs, `other_options.json`, and which template files are required. Which role ids each UI list offers is folded in from `docs/rough_rules.md`, now removed.
 
 ### Added
 
