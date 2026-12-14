@@ -38,7 +38,14 @@
           },
           "required": ["debit_unit_index", "credit_unit_index"]
         },
-        "reserve_window_seconds": { "type": "string" }
+        "reserve_window_seconds": { "type": "string" },
+        "opening_credit_limit": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          }
+        }
       },
       "required": ["call_method"]
     }

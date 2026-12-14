@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `__system_credit_limit_adjustment` and `_lane_credit_limit_adjustment_unyt`: `reserve` lowers the executor's credit by what a swap out commitment to it pays, and refuses one that would take it below zero. A first run starts from the executor's entry in the Fixed `opening_credit_limit`.
 - `__system_credit_limit_adjustment` and `_lane_credit_limit_adjustment_unyt`: `reserve` raises the executor's credit by what a swap commitment to it pays, once per commitment, within three hours of it.
 - `__system_unit_recovery`: the network's recovery agent raises its own credit limit by what a stranded commitment debited, once per commitment, and names the victim to pay.
 - `__system_unit_recovery`: a second method, `not_an_agent_key`, recovers a commitment to a counterparty no private key matches.

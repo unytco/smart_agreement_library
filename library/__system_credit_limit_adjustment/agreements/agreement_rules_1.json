@@ -42,6 +42,12 @@
       "instruction": {
         "Fixed": "10800"
       }
+    },
+    {
+      "name": "opening_credit_limit",
+      "instruction": {
+        "Fixed": {}
+      }
     }
   ],
   "executor_rules": { "Any": null },
